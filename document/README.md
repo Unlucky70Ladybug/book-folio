@@ -85,6 +85,19 @@ URL：https://bookfolio.jp
 
 ## 技術スタック
 
+| カテゴリー     | 技術スタック |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| フロントエンド | React 19, TypeScript 6, Vite 8, React Router 7 |
+| CSS            | Tailwind CSS 4, daisyUI 5 |
+| バックエンド   | Ruby 3.3, Ruby on Rails 8.0（API モード） |
+| データベース   | PostgreSQL |
+| インフラ       | Render（Web / DB / Cron Job）, AWS S3 |
+| 外部 API       | 楽天ブックス API, openBD |
+| 開発環境       | Docker |
+| CI             | GitHub Actions |
+| 主な Gem       | devise_token_auth, CarrierWave, fog-aws, active_model_serializers, kaminari, enum_help |
+| テスト・品質   | RSpec, FactoryBot, Faker, SimpleCov, RuboCop, Brakeman, Bullet |
+
 ## 画面遷移図
 
 ## ER図
