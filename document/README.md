@@ -99,8 +99,10 @@ URL：https://bookfolio.jp
 | テスト・品質   | RSpec, FactoryBot, Faker, SimpleCov, RuboCop, Brakeman, Bullet |
 
 ## 画面遷移図
+https://www.figma.com/board/vgt3vtNEsohZz00WpewgMN/BookFolio?node-id=0-1&p=f&t=fDt9qMCygPZvC53r-0
 
 ## ER図
+![ER図](images/er/ER図.png)
 
 ## 大変だったこと
 
