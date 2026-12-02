@@ -5,6 +5,7 @@ import { useAuth } from '../../../hooks/use-auth'
 import { useNotification } from '../../../hooks/use-notification'
 import { getGenres } from '../../../bookshelf/_hooks/get-genres'
 import { type Genre } from '../../../../types/genre'
+import { genreColor } from '../../../../types/genre-statistic'
 import { type PreferenceRating } from '../../../../types/bookshelf'
 import { RATING_COLORS, type Preference, type RatingSummary } from '../../../../types/preference'
 import { PREFERENCE_RATING_LABELS, type Bookshelf } from '../../../../types/bookshelf'
@@ -79,12 +80,12 @@ const PreferenceResult = () => {
   const unratedSummary = summaries.find(({ rating }) => rating === 'unrated')
 
   const chartItems: RatioChartItem[] = summaries.map(
-    ({ rating, count, ratio, books: ratedBooks }) => ({
+    ({ rating, count, ratio, books: ratedBooks }, i) => ({
       id: rating,
       label: PREFERENCE_RATING_LABELS[rating],
       count,
       ratio,
-      color: RATING_COLORS[rating],
+      color: genreColor(i),
       titles: ratedBooks.map(({ book }) => book.title),
       // 未評価の本が無いときは遷移させない
       action: rating === 'unrated' && count > 0 && (
