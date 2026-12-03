@@ -16,7 +16,6 @@ class Api::V1::SearchBooksController < ApplicationController
       BookApis::RakutenService.search(keyword: keyword, type: type, page: page)
     end
 
-    # books = BookApis::RakutenService.search(keyword: keyword, type: type, page: page)
     render json: { books: books }
   rescue BookApis::RakutenService::Error => e
     Rails.logger.error("[RakutenAPI] #{e.class}: #{e.message}")

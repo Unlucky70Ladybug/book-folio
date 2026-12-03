@@ -47,9 +47,12 @@ export default function SignUpContainer() {
         onAvatarChange={handleAvatarChange}
         onSubmit={handleSubmit}
       />
-      <div className="mt-4">
+      <div className="mt-4 flex gap-4">
         <Link to="/" className="btn btn-neutral">
           前の画面に戻る
+        </Link>
+        <Link to="/login" className="btn btn-outline btn-primary">
+          ログイン
         </Link>
       </div>
     </div>
