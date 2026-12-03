@@ -68,10 +68,7 @@ const TimeLineBookshelf = ({
           {/* アイコンからその人の本棚へ移動できるようにする */}
           <Link to={`/bookshelf/${user.id}`} className="avatar">
             <div className="w-10 rounded-full">
-              <img
-                src={user.avatar_image?.url ?? defaultUserImage}
-                alt={`${user.name}さんのアイコン`}
-              />
+              <img src={user.avatarImage ?? defaultUserImage} alt={`${user.name}さんのアイコン`} />
             </div>
           </Link>
           <Link to={`/bookshelf/${user.id}`} className="link link-hover font-semibold">

@@ -1,3 +1,7 @@
 class UserSerializer < ActiveModel::Serializer
-  attributes :id, :name, :avatar_image
+  attributes :id, :name, :avatarImage
+
+  def avatarImage
+    object.avatar_image.url
+  end
 end
