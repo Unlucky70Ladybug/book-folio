@@ -1,11 +1,11 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { type User } from '../../../types/user'
+import { type ComparisonUser } from '../../../types/user'
 import defaultUserImage from '../../../assets/default_user_image.png'
 
 type RelationshipProps = {
   title: string
-  users: User[]
+  users: ComparisonUser[]
   dialogRef: RefObject<HTMLDialogElement | null>
 }
 
@@ -45,7 +45,7 @@ export default function Relationship({ title, users, dialogRef }: RelationshipPr
                     <div className="avatar">
                       <div className="w-10 rounded-full">
                         <img
-                          src={user.avatarImage ?? defaultUserImage}
+                          src={user.avatar_image?.url ?? defaultUserImage}
                           alt={`${user.name}のアイコン`}
                         />
                       </div>

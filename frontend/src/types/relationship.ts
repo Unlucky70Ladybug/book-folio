@@ -1,7 +1,7 @@
-import { type User } from './user'
+import { type ComparisonUser } from './user'
 
 export type RelationshipStats = {
-  following: User[]
-  followers: User[]
+  following: ComparisonUser[]
+  followers: ComparisonUser[]
   follow_status?: boolean
 }
