@@ -1,4 +1,4 @@
-import { type User, type ComparisonUser } from './user'
+import { type User } from './user'
 import { type DisplayBook } from './book'
 import { type Genre } from './genre'
 import { type Post } from './post'
@@ -38,7 +38,7 @@ export type BookshelfPost = {
 export type TimeLinesBookshelf = {
   // タイムラインでは本棚に登録した日時も表示する
   bookshelf: Bookshelf & { created_at: string }
-  user: ComparisonUser
+  user: User
   // 自分の本棚のときはnull
   follow_status: boolean | null
 }

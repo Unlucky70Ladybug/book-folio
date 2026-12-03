@@ -1,5 +1,5 @@
 import { type DisplayBook } from './book'
-import { type ComparisonUser } from './user'
+import { type User } from './user'
 import { type BookshelfPost } from './bookshelf'
 import { type Genre } from './genre'
 
@@ -16,7 +16,7 @@ export type CreatePostParams = {
 
 // 他のユーザーのコメント(avatar_imageは{ url }の形で返る)
 export type Posts = {
-  user: ComparisonUser
+  user: User
   genres: Genre[]
   post: Post
 }

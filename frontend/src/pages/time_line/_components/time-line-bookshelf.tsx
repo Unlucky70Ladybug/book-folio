@@ -69,7 +69,7 @@ const TimeLineBookshelf = ({
           <Link to={`/bookshelf/${user.id}`} className="avatar">
             <div className="w-10 rounded-full">
               <img
-                src={user.avatar_image?.url ?? defaultUserImage}
+                src={user.avatarImage ?? defaultUserImage}
                 alt={`${user.name}さんのアイコン`}
               />
             </div>

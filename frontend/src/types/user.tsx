@@ -13,15 +13,8 @@ export type User = {
   avatarImage: string | null
 }
 
-// 読書傾向の比較APIで返るユーザー
-export type ComparisonUser = {
-  id: number
-  name: string
-  avatar_image: { url: string | null } | null
-}
-
 export type SimilarUser = {
-  similar_users: ComparisonUser[]
-  middle_users: ComparisonUser[]
-  different_users: ComparisonUser[]
+  similar_users: User[]
+  middle_users: User[]
+  different_users: User[]
 }

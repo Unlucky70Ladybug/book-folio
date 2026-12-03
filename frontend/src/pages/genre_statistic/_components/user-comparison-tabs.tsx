@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { type ComparisonUser, type SimilarUser } from '../../../types/user'
+import { type User, type SimilarUser } from '../../../types/user'
 import defaultUserImage from '../../../assets/default_user_image.png'
 
 const COMPARISON_TABS = [
@@ -19,7 +19,7 @@ type UserComparisonTabsProps = {
 // 読書傾向が似ている/ほどほど/違うユーザーをタブで切り替えて表示する(ページ遷移はしない)
 export const UserComparisonTabs = ({ users }: UserComparisonTabsProps) => {
   const [activeTab, setActiveTab] = useState<ComparisonTabKey>('similar_users')
-  const activeUsers: ComparisonUser[] = users[activeTab] ?? []
+  const activeUsers: User[] = users[activeTab] ?? []
 
   return (
     <div className="flex w-full flex-col gap-3 md:w-64 md:shrink-0">
@@ -43,11 +43,11 @@ export const UserComparisonTabs = ({ users }: UserComparisonTabsProps) => {
         <p className="py-4 text-center text-sm text-base-content/60">該当するユーザーがいません</p>
       ) : (
         <ul className="list rounded-box bg-base-100">
-          {activeUsers.map(({ id, name, avatar_image }) => (
+          {activeUsers.map(({ id, name, avatarImage }) => (
             <li key={id} className="list-row items-center py-2">
               <Link to={`/bookshelf/${id}`} className="avatar">
                 <div className="w-8 rounded-full">
-                  <img src={avatar_image?.url ?? defaultUserImage} alt={`${name}さんのアイコン`} />
+                  <img src={avatarImage ?? defaultUserImage} alt={`${name}さんのアイコン`} />
                 </div>
               </Link>
               <Link to={`/bookshelf/${id}`} className="link link-hover shrink-0 font-semibold">
