@@ -158,3 +158,10 @@ https://www.figma.com/board/vgt3vtNEsohZz00WpewgMN/BookFolio?node-id=0-1&p=f&t=f
 
 
 ## 今後の実装予定
+
+- Googleアカウントでログイン
+- コメントに「いいね」ができる機能
+- バーコードで本を検索できる機能
+- 月ごとに読んだ本の冊数を確認できる機能
+
+など
