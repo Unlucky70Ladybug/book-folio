@@ -77,7 +77,7 @@ URL：https://bookfolio.jp
 - 本棚の本を著者ごとに集計し、円グラフで表示
 - 同じ著者の本を検索する
 
-### ★ ソーシャル機能
+### ★ タイムライン
 ![Timeline](document/images/feature/timeline.gif)
 
 - 他のユーザーをフォロー
