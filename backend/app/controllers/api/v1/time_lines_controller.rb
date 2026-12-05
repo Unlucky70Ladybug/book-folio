@@ -3,7 +3,7 @@ class Api::V1::TimeLinesController < ApplicationController
 
   def index
     page = params[:page] || 0
-    bookshelves = Bookshelf.preload(:user, :book, :genres, :post).order(created_at: :desc).page(page).per(10)
+    bookshelves = Bookshelf.preload(:user, :book, :genres).order(created_at: :desc).page(page).per(10)
     current_user_following_ids = current_user.following.ids
 
     timelines = bookshelves.map do |bookshelf|
