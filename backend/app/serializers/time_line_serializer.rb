@@ -3,5 +3,4 @@ class TimeLineSerializer < ActiveModel::Serializer
 
   belongs_to :book, serializer: BookSerializer
   has_many :genres, each_serializer: GenreSerializer
-  has_one :post, serializer: PostSerializer
 end
