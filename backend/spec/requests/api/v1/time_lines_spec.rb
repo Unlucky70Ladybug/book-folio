@@ -34,13 +34,13 @@ RSpec.describe "Api::V1::TimeLines", type: :request do
 
         # 本を登録
         let!(:my_bookshelf) do
-          create(:bookshelf, user: user, genres: [ create(:genre) ], created_at: 3.days.ago)
+          create(:bookshelf, user: user, genres: [ create(:genre, name: 'SF') ], reading_status: :finished, created_at: 3.days.ago)
         end
         let!(:followed_bookshelf) do
-          create(:bookshelf, user: other_user_1, genres: [ create(:genre) ], created_at: 2.days.ago)
+          create(:bookshelf, user: other_user_1, genres: [ create(:genre, name: 'ミステリー') ], reading_status: :reading, created_at: 2.days.ago)
         end
         let!(:unfollowed_bookshelf) do
-          create(:bookshelf, user: other_user_2, genres: [ create(:genre) ], created_at: 1.day.ago)
+          create(:bookshelf, user: other_user_2, genres: [ create(:genre, name: 'ホラー') ], reading_status: :interested, created_at: 1.day.ago)
         end
 
         # フォロー関係
@@ -64,6 +64,92 @@ RSpec.describe "Api::V1::TimeLines", type: :request do
 
           it '本が登録日時の新しい順に返ること' do
             expect(ids).to eq [ unfollowed_bookshelf.id, followed_bookshelf.id, my_bookshelf.id ]
+          end
+        end
+
+        context 'レスポンス内容' do
+          before { get '/api/v1/time_lines', headers: headers }
+
+          # { bookshelf_id => タイムライン1件分, ... } の形に変換して比較
+          let(:time_lines) { json['result'].to_h { |time_line| [ time_line['bookshelf']['id'], time_line ] } }
+
+          it '本の情報（タイトル・著者・画像）が正しく返ること' do
+            [ my_bookshelf, followed_bookshelf, unfollowed_bookshelf ].each do |bookshelf|
+              book = bookshelf.book
+              result = time_lines[bookshelf.id]
+              expect(result['bookshelf']['book']['title']).to eq book.title
+              expect(result['bookshelf']['book']['author']).to eq book.author
+              expect(result['bookshelf']['book']['large_image_url']).to eq book.large_image_url
+            end
+          end
+
+          it '満足度・登録日時が正しく返ること' do
+            [ my_bookshelf, followed_bookshelf, unfollowed_bookshelf ].each do |bookshelf|
+              result = time_lines[bookshelf.id]
+              expect(result['bookshelf']['preference_rating']).to eq bookshelf.preference_rating
+              expect(Time.zone.parse(result['bookshelf']['created_at'])).to be_within(1.second).of(bookshelf.created_at)
+            end
+          end
+
+          it 'ジャンルが正しく返ること' do
+            [ my_bookshelf, followed_bookshelf, unfollowed_bookshelf ].each do |bookshelf|
+              genre = bookshelf.genres.first
+              result = time_lines[bookshelf.id]
+              expect(result['bookshelf']['genres']).to eq [ { 'id' => genre.id, 'name' => genre.name } ]
+            end
+          end
+
+          it '登録したユーザーの名前・アイコンが正しく返ること' do
+            [ my_bookshelf, followed_bookshelf, unfollowed_bookshelf ].each do |bookshelf|
+              result = time_lines[bookshelf.id]
+              expect(result['user']['id']).to eq bookshelf.user.id
+              expect(result['user']['name']).to eq bookshelf.user.name
+              expect(result['user']['avatarImage']).to eq bookshelf.user.avatar_image.url
+            end
+          end
+
+          it '自分の本では、自分の名前・アイコンが返ること' do
+            result = time_lines[my_bookshelf.id]
+            expect(result['user']['id']).to eq user.id
+            expect(result['user']['name']).to eq user.name
+            expect(result['user']['avatarImage']).to eq user.avatar_image.url
+          end
+        end
+
+        context '読書状況' do
+          before { get '/api/v1/time_lines', headers: headers }
+
+          let(:statuses) { json['result'].to_h { |time_line| [ time_line['bookshelf']['id'], time_line['bookshelf']['reading_status'] ] } }
+
+          it '読み終わった本は finished で返ること' do
+            expect(statuses[my_bookshelf.id]).to eq my_bookshelf.reading_status
+          end
+
+          it '読書中の本は reading で返ること' do
+            expect(statuses[followed_bookshelf.id]).to eq followed_bookshelf.reading_status
+          end
+
+          it '気になる本は interested で返ること' do
+            expect(statuses[unfollowed_bookshelf.id]).to eq unfollowed_bookshelf.reading_status
+          end
+        end
+
+        context 'フォロー状態' do
+          before { get '/api/v1/time_lines', headers: headers }
+
+          let(:follow_statuses) { json['result'].to_h { |time_line| [ time_line['bookshelf']['id'], time_line['follow_status'] ] } }
+
+          it 'フォロー済みのユーザーの本では、フォロー状態が「フォロー中」(true)で返ること' do
+            expect(follow_statuses[followed_bookshelf.id]).to be true
+          end
+
+          it '未フォローのユーザーの本では、フォロー状態が「未フォロー」(false)で返ること' do
+            expect(follow_statuses[unfollowed_bookshelf.id]).to be false
+          end
+
+          it '自分の本では、フォロー状態が返らないこと（nullになること）' do
+            expect(follow_statuses).to have_key(my_bookshelf.id)
+            expect(follow_statuses[my_bookshelf.id]).to be_nil
           end
         end
       end
