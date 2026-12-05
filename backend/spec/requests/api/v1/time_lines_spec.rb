@@ -153,6 +153,47 @@ RSpec.describe "Api::V1::TimeLines", type: :request do
           end
         end
       end
+
+      context 'ページネーション' do
+        let(:other_user_1) { create(:user) }
+        let(:other_user_2) { create(:user) }
+
+        # user / other_user_1 / other_user_2 が順番に1冊ずつ登録 → 各8件、合計24件
+        # i が小さいほど新しい（i=0 が最新）ので、配列の並び = タイムラインの表示順になる
+        let!(:bookshelves) do
+          owners = [ user, other_user_1, other_user_2 ]
+          Array.new(24) do |i|
+            create(:bookshelf, user: owners[i % owners.size], created_at: (i + 1).hours.ago)
+          end
+        end
+
+        let(:expected_ids) { bookshelves.map(&:id) }
+        let(:ids) { json['result'].map { |r| r['bookshelf']['id'] } }
+
+        it '1ページあたり10件で返ること' do
+          get '/api/v1/time_lines', params: { page: 1 }, headers: headers
+          expect(json['result'].size).to eq 10
+          expect(json['total_count']).to eq 24
+          expect(ids).to eq expected_ids[0, 10]
+        end
+
+        it 'ページを指定しない場合、1ページ目が返ること' do
+          get '/api/v1/time_lines', headers: headers
+          expect(ids).to eq expected_ids[0, 10]
+        end
+
+        it '2ページ目を指定した場合、11件目以降が返ること' do
+          get '/api/v1/time_lines', params: { page: 2 }, headers: headers
+          expect(ids).to eq expected_ids[10, 10]
+        end
+
+        it '最終ページで10件に満たない場合でも対応できること' do
+          get '/api/v1/time_lines', params: { page: 3 }, headers: headers
+          expect(response).to have_http_status(:ok)
+          expect(json['result'].size).to eq 4
+          expect(ids).to eq expected_ids[20, 4]
+        end
+      end
     end
   end
 end
