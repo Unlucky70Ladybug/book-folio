@@ -14,7 +14,40 @@ class Api::V1::RankingsController < ApplicationController
       finished_count: user.finished_count
     }
     end
-    render json: { top_users: user_result }
+
+    # ジャンル×ユーザーごとに読了数を集計し、ジャンル内で順位を付ける
+    ranked_genre_users = User.joins(bookshelves: :genres)
+                             .where.not(id: User.guest.id)
+                             .where(bookshelves: { reading_status: :finished })
+                             .group("users.id", "genres.name")
+                             .select(<<~SQL)
+                               users.*,
+                               genres.name AS genre_name,
+                               COUNT(bookshelves.id) AS finished_count,
+                               ROW_NUMBER() OVER (
+                                 PARTITION BY genres.name
+                                 ORDER BY COUNT(bookshelves.id) DESC, users.created_at DESC
+                               ) AS genre_rank
+                             SQL
+
+    # サブクエリを使用して、各ジャンルの上位5人だけを取り出す
+    top_genre_users = User.from(ranked_genre_users, :users)
+                          .where("users.genre_rank <= 5")
+                          .order("users.genre_name, users.genre_rank")
+
+    genre_result = top_genre_users.group_by(&:genre_name).map do |genre_name, users|
+      {
+        genre: genre_name,
+        users: users.map do |user|
+          {
+            user: ActiveModelSerializers::SerializableResource.new(user, serializer: UserSerializer).as_json,
+            finished_count: user.finished_count,
+            ranking: user.genre_rank
+          }
+        end
+      }
+    end
+    render json: { top_users: user_result, top_genre_users: genre_result }
   end
 
   def books
