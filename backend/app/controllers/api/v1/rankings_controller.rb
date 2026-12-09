@@ -9,9 +9,10 @@ class Api::V1::RankingsController < ApplicationController
                     .select("users.*, COUNT(bookshelves.id) AS finished_count")
                     .order("COUNT(bookshelves.id) DESC, users.created_at DESC")
                     .limit(5)
-    user_result = top_users.map do |user| {
+    user_result = top_users.map.with_index(1) do |user, rank| {
       user:  ActiveModelSerializers::SerializableResource.new(user, serializer: UserSerializer).as_json,
-      finished_count: user.finished_count
+      finished_count: user.finished_count,
+      ranking: rank
     }
     end
 
