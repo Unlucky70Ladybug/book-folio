@@ -11,7 +11,7 @@ class Api::V1::RelationshipsController < ApplicationController
     user = User.find(params[:id])
     render json: {
       result: relationship_status(user).merge(
-        follow_status: current_user.following?(user)
+        follow_status: current_user.following?(user.id)
       )
     }
   end
@@ -22,7 +22,7 @@ class Api::V1::RelationshipsController < ApplicationController
     if relationship.persisted?
       render json: {
         result: relationship_status(user).merge(
-          follow_status: current_user.following?(user)
+          follow_status: current_user.following?(user.id)
         )
       }, status: :created
     else
@@ -36,7 +36,7 @@ class Api::V1::RelationshipsController < ApplicationController
     if relationship.destroyed?
       render json: {
         result: relationship_status(user).merge(
-          follow_status: current_user.following?(user)
+          follow_status: current_user.following?(user.id)
         )
       }
     else

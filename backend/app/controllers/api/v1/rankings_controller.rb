@@ -9,12 +9,11 @@ class Api::V1::RankingsController < ApplicationController
                     .select("users.*, COUNT(bookshelves.id) AS finished_count")
                     .order("COUNT(bookshelves.id) DESC, users.created_at DESC")
                     .limit(5)
-    current_user_following_ids = current_user.following.ids.to_set
     user_result = top_users.map.with_index(1) do |user, rank| {
       user:  ActiveModelSerializers::SerializableResource.new(user, serializer: UserSerializer).as_json,
       finished_count: user.finished_count,
       ranking: rank,
-      follow_status: user.id == current_user.id ? nil : current_user_following_ids.include?(user.id)
+      follow_status: current_user.following?(user.id)
     }
     end
 
@@ -38,7 +37,6 @@ class Api::V1::RankingsController < ApplicationController
                           .where("users.genre_rank <= 5")
                           .order("users.genre_name, users.genre_rank")
 
-    current_user_following_ids = current_user.following.ids.to_set
     genre_result = top_genre_users.group_by(&:genre_name).map do |genre_name, users|
       {
         genre: genre_name,
@@ -47,7 +45,7 @@ class Api::V1::RankingsController < ApplicationController
             user: ActiveModelSerializers::SerializableResource.new(user, serializer: UserSerializer).as_json,
             finished_count: user.finished_count,
             ranking: user.genre_rank,
-            follow_status: user.id == current_user.id ? nil : current_user_following_ids.include?(user.id)
+            follow_status: current_user.following?(user.id)
           }
         end
       }
