@@ -21,6 +21,7 @@ import GenreStatistic from './pages/genre_statistic/page'
 import AuthorStatistic from './pages/author_statistic/page'
 import BookPosts from './pages/post/page'
 import TimeLine from './pages/time_line/page'
+import Ranking from './pages/ranking/page'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -45,6 +46,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/bookshelf/:id" element={<OtherUserBookshelfPage />} />
                 <Route path="/books/:isbn/posts" element={<BookPosts />} />
                 <Route path="/timeline" element={<TimeLine />} />
+                <Route path="/ranking" element={<Ranking />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
