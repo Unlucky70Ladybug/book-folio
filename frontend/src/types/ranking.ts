@@ -7,7 +7,7 @@ export type UserRankingInfo = {
   follow_status?: boolean
 }
 
-export type RankingResult = {
+export type UserRankingResult = {
   genre: string
   users: UserRankingInfo[]
 }

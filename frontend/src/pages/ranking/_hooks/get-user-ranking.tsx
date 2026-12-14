@@ -1,7 +1,7 @@
-import { type RankingResult } from '../../../types/ranking'
+import { type UserRankingResult } from '../../../types/ranking'
 import Cookies from 'js-cookie'
 
-export const getRankingResult = async (): Promise<RankingResult> => {
+export const getUserRankingResult = async (): Promise<UserRankingResult[]> => {
   const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/rankings/users`, {
     headers: {
       'Content-Type': 'application/json',
