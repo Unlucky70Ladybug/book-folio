@@ -1,12 +1,36 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { getUserRankingResult } from '../_hooks/get-user-ranking'
 import { useNotification } from '../../hooks/use-notification'
-import { type UserRankingResult } from '../../../types/ranking'
+import { type UserRankingInfo, type UserRankingResult } from '../../../types/ranking'
 import Spinner from '../../components/layouts/ui/spinner'
 import { UserRankingList } from '../_components/user-ranking-list'
+import { useSidebarMaxHeight } from '../_hooks/use-sidebar-max-height'
 
-// 総合ランキングを表すタブのキー(ジャンル名と被らないよう null を使う)
-const OVERALL_TAB = null
+// サイドバーを固定する位置(lg:top-24)と、画面下端との余白(px)
+const SIDEBAR_STICKY_TOP = 96
+const SIDEBAR_BOTTOM_GAP = 32
+
+type RankingSection = {
+  id: string
+  label: string
+  users: UserRankingInfo[]
+}
+
+// ジャンル名は日本語や記号を含むため、アンカー用の id は並び順から作る
+const toSections = ({ top_users, top_genre_users }: UserRankingResult): RankingSection[] => [
+  { id: 'ranking-overall', label: '総合', users: top_users },
+  ...top_genre_users.map(({ genre, users }, i) => ({
+    id: `ranking-genre-${i}`,
+    label: genre,
+    users,
+  })),
+]
+
+// URL にハッシュを残さず、固定ヘッダーの下へなめらかにスクロールさせる
+const scrollToSection = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+  e.preventDefault()
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 const Ranking = () => {
   const { notify } = useNotification()
@@ -15,7 +39,11 @@ const Ranking = () => {
     top_genre_users: [],
   })
   const [isLoading, setIsLoading] = useState<boolean>(true)
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(OVERALL_TAB)
+  const sidebarRef = useSidebarMaxHeight<HTMLElement>(
+    SIDEBAR_STICKY_TOP,
+    SIDEBAR_BOTTOM_GAP,
+    !isLoading,
+  )
 
   useEffect(() => {
     let ignore = false
@@ -38,69 +66,73 @@ const Ranking = () => {
     }
   }, [notify])
 
+  // 同じユーザーが総合と各ジャンルに載るため、すべてのランキングで状態をそろえる
+  const handleFollowStatusChange = (userId: number, followStatus: boolean) => {
+    const update = (users: UserRankingInfo[]) =>
+      users.map((info) =>
+        info.user.id === userId ? { ...info, follow_status: followStatus } : info,
+      )
+
+    setUserRanking((prev) => ({
+      top_users: update(prev.top_users),
+      top_genre_users: prev.top_genre_users.map((genreRanking) => ({
+        ...genreRanking,
+        users: update(genreRanking.users),
+      })),
+    }))
+  }
+
   if (isLoading) return <Spinner message="ランキングを読み込み中..." />
 
-  const { top_users, top_genre_users } = userRanking
-  const displayedUsers =
-    selectedGenre === OVERALL_TAB
-      ? top_users
-      : (top_genre_users.find(({ genre }) => genre === selectedGenre)?.users ?? [])
+  const sections = toSections(userRanking)
 
   return (
-    <div className="card card-border bg-base-100 mx-auto w-full max-w-2xl shadow-sm">
-      <div className="card-body gap-4">
-        <div>
-          <h1 className="card-title text-2xl">読書量ランキング</h1>
-          <p className="text-sm text-base-content/60">読み終えた本の数が多いユーザー上位5名</p>
-        </div>
+    <div className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-8">
+      {/* 広い画面ではサイドバーの幅(11rem + gap-12)だけ右にずらし、ランキングの左端にそろえる */}
+      <div className="flex flex-col gap-1 border-b border-base-300 pt-6 pb-6 pl-2 lg:pl-56">
+        <h1 className="m-0! text-2xl! font-bold! tracking-normal! text-base-content!">
+          読書量ランキング
+        </h1>
+        <p className="text-sm text-base-content/70">
+          読み終えた本の数が多いユーザー上位5名を、総合とジャンルごとに掲載しています。
+        </p>
+        <p className="text-xs text-base-content/50">
+          ※ 読み終えた本の数が同じ場合は、先に読み終えたユーザーが上位になります。
+        </p>
+      </div>
 
-        {/* 総合とジャンルごとのランキングを切り替える。ジャンルが多い場合は横スクロール */}
-        <div className="overflow-x-auto">
-          <div role="tablist" className="tabs tabs-box w-max flex-nowrap">
-            <button
-              type="button"
-              role="tab"
-              className={`tab ${selectedGenre === OVERALL_TAB ? 'tab-active' : ''}`}
-              aria-selected={selectedGenre === OVERALL_TAB}
-              onClick={() => setSelectedGenre(OVERALL_TAB)}
-            >
-              総合
-            </button>
-            {top_genre_users.map(({ genre }) => (
-              <button
-                key={genre}
-                type="button"
-                role="tab"
-                className={`tab whitespace-nowrap ${selectedGenre === genre ? 'tab-active' : ''}`}
-                aria-selected={selectedGenre === genre}
-                onClick={() => setSelectedGenre(genre)}
-              >
-                {genre}
-              </button>
-            ))}
-          </div>
-        </div>
+      <div className="flex flex-col gap-8 pt-8 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-x-12">
+        <aside
+          ref={sidebarRef}
+          className="lg:sticky lg:top-24 lg:max-h-(--sidebar-max-h) lg:self-start lg:overflow-y-auto lg:overscroll-contain"
+        >
+          <nav aria-label="ランキングの種類">
+            <ul className="flex gap-x-5 gap-y-1 overflow-x-auto text-sm lg:flex-col lg:overflow-visible lg:border-l lg:border-base-300">
+              {sections.map(({ id, label }) => (
+                <li key={id} className="shrink-0">
+                  <a
+                    href={`#${id}`}
+                    onClick={(e) => scrollToSection(e, id)}
+                    className="block py-1.5 whitespace-nowrap text-base-content/70 transition-colors hover:text-primary lg:-ml-px lg:border-l-2 lg:border-transparent lg:pl-4 lg:hover:border-primary"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
 
-        <UserRankingList users={displayedUsers} />
-
-        <div role="note" className="alert alert-info alert-soft text-sm">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            className="size-5 shrink-0 stroke-current"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          <span>
-            補足:読み終えた本の数が同じ場合は、先に読み終えたユーザーの方が上位になります。
-          </span>
+        <div className="grid min-w-0 gap-x-12 gap-y-14 xl:grid-cols-2">
+          {sections.map(({ id, label, users }) => (
+            <section key={id} id={id} className="flex scroll-mt-24 flex-col gap-2">
+              <h2 className="m-0! flex items-center gap-3 border-b-2 border-base-content pb-2">
+                <span className="text-lg font-bold text-base-content">{label}</span>
+                <span className="badge badge-sm">{users.length}名</span>
+              </h2>
+              <UserRankingList users={users} onFollowStatusChange={handleFollowStatusChange} />
+            </section>
+          ))}
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ export type UserRankingInfo = {
   user: User
   finished_count: number
   ranking: number
-  follow_status?: boolean
+  follow_status: boolean | null
 }
 
 export type GenreUserRanking = {
