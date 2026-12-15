@@ -30,6 +30,13 @@ Rails.application.routes.draw do
       end
       resources :relationships, only: [ :index, :show, :create, :destroy ]
       resources :time_lines, only: [ :index ]
+
+      resources :rankings, only: [] do
+        collection do
+          get "users"
+          get "books"
+        end
+      end
     end
   end
 

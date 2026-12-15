@@ -27,17 +27,21 @@ class User < ActiveRecord::Base
 
   # ユーザーをフォローするメソッド
   def follow(other_user)
+    @following_ids_set = nil
     active_relationships.create(followed_id: other_user.id)
   end
 
   # フォローを解除するメソッド
   def unfollow(other_user)
+    @following_ids_set = nil
     active_relationships.find_by!(followed_id: other_user.id).destroy
   end
 
-  # すでにフォローしているかを確認するメソッド
-  def following?(other_user)
-    following.include?(other_user)
+  # 対象ユーザーとのフォロー関係を返す
+  def following?(user_id)
+    return nil if user_id == id
+
+    following_ids_set.include?(user_id)
   end
 
   # ゲストユーザー
@@ -50,5 +54,12 @@ class User < ActiveRecord::Base
       user.password_confirmation = password
       user.confirmed_at = Time.current
     end
+  end
+
+  private
+
+  # フォロー中ユーザーID
+  def following_ids_set
+    @following_ids_set ||= following.ids.to_set
   end
 end

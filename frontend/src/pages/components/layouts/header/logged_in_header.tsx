@@ -101,6 +101,10 @@ const LoggedInHeader = () => {
         <Link to="/timeline" className="btn btn-ghost btn-sm">
           タイムライン
         </Link>
+
+        <Link to="/ranking" className="btn btn-ghost btn-sm">
+          ランキング
+        </Link>
       </div>
     </header>
   )
