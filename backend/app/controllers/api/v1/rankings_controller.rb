@@ -54,7 +54,5 @@ class Api::V1::RankingsController < ApplicationController
   end
 
   def books
-
   end
-
 end
