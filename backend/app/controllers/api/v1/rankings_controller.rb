@@ -61,10 +61,12 @@ class Api::V1::RankingsController < ApplicationController
                     .select("books.*, COUNT(bookshelves.id) AS bookshelf_count")
                     .order("bookshelf_count DESC, books.id DESC")
                     .limit(5)
+                    .preload(:genres)
 
     top_books_ranking = top_books.map.with_index(1) do |book, rank|
       {
         book: BookSerializer.new(book).as_json,
+        genres: book.genres.map { |genre| GenreSerializer.new(genre).as_json },
         bookshelf_count: book.bookshelf_count,
         ranking: rank
       }
