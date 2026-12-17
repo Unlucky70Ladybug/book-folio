@@ -63,14 +63,7 @@ class Api::V1::RankingsController < ApplicationController
                     .limit(5)
                     .preload(:genres)
 
-    top_books_ranking = top_books.map.with_index(1) do |book, rank|
-      {
-        book: BookSerializer.new(book).as_json,
-        genres: book.genres.map { |genre| GenreSerializer.new(genre).as_json },
-        bookshelf_count: book.bookshelf_count,
-        ranking: rank
-      }
-    end
+    top_books_ranking = return_ranking(top_books)
 
     favorite_books = Book.joins(:bookshelves)
                     .where(bookshelves: { preference_rating: :favorite })
@@ -80,7 +73,29 @@ class Api::V1::RankingsController < ApplicationController
                     .order("bookshelf_count DESC, books.id DESC")
                     .limit(5)
                     .preload(:genres)
-    favorite_books_ranking = favorite_books.map.with_index(1) do |book, rank|
+    favorite_books_ranking = return_ranking(favorite_books)
+
+    interested_books = Book.joins(:bookshelves)
+                           .where(bookshelves: { preference_rating: :interesting })
+                           .where.not(bookshelves: { user_id: User.guest.id })
+                           .group("books.id")
+                           .select("books.*, COUNT(bookshelves.id) AS bookshelf_count")
+                           .order("bookshelf_count DESC, books.id DESC")
+                           .limit(5)
+                           .preload(:genres)
+    interested_books_ranking = return_ranking(interested_books)
+
+    render json: {
+      top_books: top_books_ranking,
+      favorite_books: favorite_books_ranking,
+      interested_books: interested_books_ranking
+    }
+  end
+
+  private
+
+  def return_ranking(books)
+    books.map.with_index(1) do |book, rank|
       {
         book: BookSerializer.new(book).as_json,
         genres: book.genres.map { |genre| GenreSerializer.new(genre).as_json },
@@ -88,7 +103,5 @@ class Api::V1::RankingsController < ApplicationController
         ranking: rank
       }
     end
-
-    render json: { top_books: top_books_ranking, favorite_books: favorite_books_ranking}
   end
 end
