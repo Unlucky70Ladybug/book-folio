@@ -54,5 +54,39 @@ class Api::V1::RankingsController < ApplicationController
   end
 
   def books
+    # 本棚に追加された数が多い本
+    top_books = Book.joins(:bookshelves)
+                    .where.not(bookshelves: { user_id: User.guest.id })
+                    .group("books.id")
+                    .select("books.*, COUNT(bookshelves.id) AS bookshelf_count")
+                    .order("bookshelf_count DESC, books.id DESC")
+                    .limit(5)
+
+    top_books_ranking = top_books.map.with_index(1) do |book, rank|
+      {
+        book: BookSerializer.new(book).as_json,
+        bookshelf_count: book.bookshelf_count,
+        ranking: rank
+      }
+    end
+
+    favorite_books = Book.joins(:bookshelves)
+                    .where(bookshelves: { preference_rating: :interesting })
+                    .where.not(bookshelves: { user_id: User.guest.id })
+                    .group("books.id")
+                    .select("books.*, COUNT(bookshelves.id) AS bookshelf_count")
+                    .order("bookshelf_count DESC, books.id DESC")
+                    .limit(5)
+                    .preload(:genres)
+    favorite_books_ranking = favorite_books.map.with_index(1) do |book, rank|
+      {
+        book: BookSerializer.new(book).as_json,
+        genres: book.genres.map { |genre| GenreSerializer.new(genre).as_json },
+        bookshelf_count: book.bookshelf_count,
+        ranking: rank
+      }
+    end
+
+    render json: { top_books: top_books_ranking, favorite_books: favorite_books_ranking}
   end
 end
