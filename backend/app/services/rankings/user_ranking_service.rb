@@ -5,7 +5,6 @@ module Rankings
 
     def initialize(current_user)
       @current_user = current_user
-      @guest_id = User.guest.id
     end
 
     def call
@@ -55,7 +54,7 @@ module Rankings
     end
 
     def finished_scope
-      User.where.not(id: @guest_id).where(bookshelves: { reading_status: :finished })
+      User.where.not(email: User::GUEST_EMAIL).where(bookshelves: { reading_status: :finished })
     end
 
     def user_json(user, rank)
