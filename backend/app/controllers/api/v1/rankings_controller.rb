@@ -73,7 +73,7 @@ class Api::V1::RankingsController < ApplicationController
     end
 
     favorite_books = Book.joins(:bookshelves)
-                    .where(bookshelves: { preference_rating: :interesting })
+                    .where(bookshelves: { preference_rating: :favorite })
                     .where.not(bookshelves: { user_id: User.guest.id })
                     .group("books.id")
                     .select("books.*, COUNT(bookshelves.id) AS bookshelf_count")
