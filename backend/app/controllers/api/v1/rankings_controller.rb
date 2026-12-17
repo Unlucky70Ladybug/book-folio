@@ -85,8 +85,40 @@ class Api::V1::RankingsController < ApplicationController
                            .preload(:genres)
     interested_books_ranking = return_ranking(interested_books)
 
+    ranked_genre_books = Book.joins(bookshelves: :genres)
+                             .where.not(bookshelves: { user_id: User.guest.id })
+                             .group("books.id", "genres.name")
+                             .select(<<~SQL)
+                               books.*,
+                               genres.name AS genre_name,
+                               COUNT(bookshelves.id) AS bookshelf_count,
+                               ROW_NUMBER() OVER (
+                                 PARTITION BY genres.name
+                                 ORDER BY COUNT(bookshelves.id) DESC, books.id DESC
+                               ) AS genre_rank
+                             SQL
+                             .preload(:genres)
+    # サブクエリを使用して、各ジャンルの上位5冊だけを取り出す
+    top_genre_books = Book.from(ranked_genre_books, :books)
+                          .where("books.genre_rank <= 5")
+                          .order("books.genre_name, books.genre_rank")
+    genre_books_result = top_genre_books.group_by(&:genre_name).map do |genre_name, books|
+      {
+        genre: genre_name,
+        books: books.map do |book|
+          {
+            book: BookSerializer.new(book).as_json,
+            genres: book.genres.map { |genre| GenreSerializer.new(genre).as_json },
+            bookshelf_count: book.bookshelf_count,
+            ranking: book.genre_rank,
+          }
+        end
+      }
+    end
+
     render json: {
       top_books: top_books_ranking,
+      top_genre_books: genre_books_result,
       favorite_books: favorite_books_ranking,
       interested_books: interested_books_ranking
     }
