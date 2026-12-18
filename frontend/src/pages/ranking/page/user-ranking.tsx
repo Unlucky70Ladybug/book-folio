@@ -89,21 +89,23 @@ const UserRanking = () => {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-8">
-      <RankingTabs />
-      {/* 広い画面ではサイドバーの幅(11rem + gap-12)だけ右にずらし、ランキングの左端にそろえる */}
-      <div className="flex flex-col gap-1 border-b border-base-300 pt-6 pb-6 pl-2 lg:pl-56">
-        <h1 className="m-0! text-2xl! font-bold! tracking-normal! text-base-content!">
-          読書量ランキング
-        </h1>
-        <p className="text-sm text-base-content/70">
-          読み終えた本の数が多いユーザー上位5名を、総合とジャンルごとに掲載しています。
-        </p>
-        <p className="text-xs text-base-content/50">
-          ※ 読み終えた本の数が同じ場合は、先に読み終えたユーザーが上位になります。
-        </p>
+      {/* 広い画面ではサイドバーと同じ列幅でタブを左に置き、見出しをランキングの左端にそろえる */}
+      <div className="flex flex-col gap-6 border-b border-base-300 pt-6 pb-6 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:items-center lg:gap-x-12">
+        <RankingTabs />
+        <div className="flex flex-col gap-1 pl-2 lg:pl-0">
+          <h1 className="m-0! text-2xl! font-bold! tracking-normal! text-base-content!">
+            読書量ランキング
+          </h1>
+          <p className="text-sm text-base-content/70">
+            読み終えた本の数が多いユーザー上位5名を、総合とジャンルごとに掲載しています。
+          </p>
+          <p className="text-xs text-base-content/50">
+            ※ 読み終えた本の数が同じ場合は、先に読み終えたユーザーが上位になります。
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-8 pt-8 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-x-12">
+      <div className="flex flex-col gap-8 pt-8 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-x-12">
         <aside
           ref={sidebarRef}
           className="lg:sticky lg:top-24 lg:max-h-(--sidebar-max-h) lg:self-start lg:overflow-y-auto lg:overscroll-contain"
