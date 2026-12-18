@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class User < ActiveRecord::Base
+  GUEST_EMAIL = "guest_user@example.com".freeze
+
   # Bookshelfと紐づけ
   has_many :bookshelves, dependent: :destroy
   has_many :book_genres, through: :bookshelves, source: :book_genres
@@ -44,12 +46,17 @@ class User < ActiveRecord::Base
     following_ids_set.include?(user_id)
   end
 
+  # ゲストユーザーのIDを返すサブクエリ(where.not などに渡して使う)
+  def self.guest_ids
+    where(email: GUEST_EMAIL).select(:id)
+  end
+
   # ゲストユーザー
   def self.guest
-    find_or_create_by!(email: "guest_user@example.com") do |user|
+    find_or_create_by!(email: GUEST_EMAIL) do |user|
       password = SecureRandom.alphanumeric(32)
       user.name = "ゲスト"
-      user.email = "guest_user@example.com"
+      user.email = GUEST_EMAIL
       user.password = password
       user.password_confirmation = password
       user.confirmed_at = Time.current

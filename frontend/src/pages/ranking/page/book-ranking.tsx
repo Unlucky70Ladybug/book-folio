@@ -1,10 +1,11 @@
 import { useEffect, useState, type MouseEvent } from 'react'
-import { getUserRankingResult } from '../_hooks/get-user-ranking'
+import { getBookRankingResult } from '../_hooks/get-book-ranking'
 import { useNotification } from '../../hooks/use-notification'
-import { type UserRankingInfo, type UserRankingResult } from '../../../types/ranking'
+import { type BookRankingInfo, type BookRankingResult } from '../../../types/ranking'
 import Spinner from '../../components/layouts/ui/spinner'
-import { UserRankingList } from '../_components/user-ranking-list'
+import { BookRankingList } from '../_components/book-ranking-list'
 import { useSidebarMaxHeight } from '../_hooks/use-sidebar-max-height'
+import { RankingTabs } from '../_components/ranking-tabs'
 
 // サイドバーを固定する位置(lg:top-24)と、画面下端との余白(px)
 const SIDEBAR_STICKY_TOP = 96
@@ -13,16 +14,23 @@ const SIDEBAR_BOTTOM_GAP = 32
 type RankingSection = {
   id: string
   label: string
-  users: UserRankingInfo[]
+  books: BookRankingInfo[]
 }
 
 // ジャンル名は日本語や記号を含むため、アンカー用の id は並び順から作る
-const toSections = ({ top_users, top_genre_users }: UserRankingResult): RankingSection[] => [
-  { id: 'ranking-overall', label: '総合', users: top_users },
-  ...top_genre_users.map(({ genre, users }, i) => ({
+const toSections = ({
+  top_books,
+  favorite_books,
+  interested_books,
+  top_genre_books,
+}: BookRankingResult): RankingSection[] => [
+  { id: 'ranking-overall', label: '総合', books: top_books },
+  { id: 'ranking-favorite', label: 'お気に入り', books: favorite_books },
+  { id: 'ranking-interested', label: '気になる', books: interested_books },
+  ...top_genre_books.map(({ genre, books }, i) => ({
     id: `ranking-genre-${i}`,
     label: genre,
-    users,
+    books,
   })),
 ]
 
@@ -32,11 +40,13 @@ const scrollToSection = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-const Ranking = () => {
+const BookRanking = () => {
   const { notify } = useNotification()
-  const [userRanking, setUserRanking] = useState<UserRankingResult>({
-    top_users: [],
-    top_genre_users: [],
+  const [bookRanking, setBookRanking] = useState<BookRankingResult>({
+    top_books: [],
+    top_genre_books: [],
+    favorite_books: [],
+    interested_books: [],
   })
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const sidebarRef = useSidebarMaxHeight<HTMLElement>(
@@ -48,10 +58,10 @@ const Ranking = () => {
   useEffect(() => {
     let ignore = false
 
-    getUserRankingResult()
-      .then((userRankingResult) => {
+    getBookRankingResult()
+      .then((bookRankingResult) => {
         if (ignore) return
-        setUserRanking(userRankingResult)
+        setBookRanking(bookRankingResult)
       })
       .catch((err) => {
         if (!ignore)
@@ -66,42 +76,28 @@ const Ranking = () => {
     }
   }, [notify])
 
-  // 同じユーザーが総合と各ジャンルに載るため、すべてのランキングで状態をそろえる
-  const handleFollowStatusChange = (userId: number, followStatus: boolean) => {
-    const update = (users: UserRankingInfo[]) =>
-      users.map((info) =>
-        info.user.id === userId ? { ...info, follow_status: followStatus } : info,
-      )
-
-    setUserRanking((prev) => ({
-      top_users: update(prev.top_users),
-      top_genre_users: prev.top_genre_users.map((genreRanking) => ({
-        ...genreRanking,
-        users: update(genreRanking.users),
-      })),
-    }))
-  }
-
   if (isLoading) return <Spinner message="ランキングを読み込み中..." />
 
-  const sections = toSections(userRanking)
+  const sections = toSections(bookRanking)
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-8">
-      {/* 広い画面ではサイドバーの幅(11rem + gap-12)だけ右にずらし、ランキングの左端にそろえる */}
-      <div className="flex flex-col gap-1 border-b border-base-300 pt-6 pb-6 pl-2 lg:pl-56">
-        <h1 className="m-0! text-2xl! font-bold! tracking-normal! text-base-content!">
-          読書量ランキング
-        </h1>
-        <p className="text-sm text-base-content/70">
-          読み終えた本の数が多いユーザー上位5名を、総合とジャンルごとに掲載しています。
-        </p>
-        <p className="text-xs text-base-content/50">
-          ※ 読み終えた本の数が同じ場合は、先に読み終えたユーザーが上位になります。
-        </p>
+      <div className="flex flex-col gap-6 border-b border-base-300 pt-6 pb-6 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:items-center lg:gap-x-12">
+        <RankingTabs />
+        <div className="flex flex-col gap-1 pl-2 lg:pl-0">
+          <h1 className="m-0! text-2xl! font-bold! tracking-normal! text-base-content!">
+            人気の本ランキング
+          </h1>
+          <p className="text-sm text-base-content/70">
+            本棚に登録したユーザーが多い本上位5冊を、総合・お気に入り・気になる・ジャンルごとに掲載しています。
+          </p>
+          <p className="text-xs text-base-content/50">
+            ※ 登録したユーザー数が同じ場合は、新しく登録された本が上位になります。
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-8 pt-8 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-x-12">
+      <div className="flex flex-col gap-8 pt-8 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-x-12">
         <aside
           ref={sidebarRef}
           className="lg:sticky lg:top-24 lg:max-h-(--sidebar-max-h) lg:self-start lg:overflow-y-auto lg:overscroll-contain"
@@ -124,13 +120,13 @@ const Ranking = () => {
         </aside>
 
         <div className="grid min-w-0 gap-x-12 gap-y-14 xl:grid-cols-2">
-          {sections.map(({ id, label, users }) => (
+          {sections.map(({ id, label, books }) => (
             <section key={id} id={id} className="flex scroll-mt-24 flex-col gap-2">
               <h2 className="m-0! flex items-center gap-3 border-b-2 border-base-content pb-2">
                 <span className="text-lg font-bold text-base-content">{label}</span>
-                <span className="badge badge-sm">{users.length}名</span>
+                <span className="badge badge-sm">{books.length}冊</span>
               </h2>
-              <UserRankingList users={users} onFollowStatusChange={handleFollowStatusChange} />
+              <BookRankingList books={books} />
             </section>
           ))}
         </div>
@@ -139,4 +135,4 @@ const Ranking = () => {
   )
 }
 
-export default Ranking
+export default BookRanking
