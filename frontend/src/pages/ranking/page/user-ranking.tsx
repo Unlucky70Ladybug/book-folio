@@ -5,6 +5,7 @@ import { type UserRankingInfo, type UserRankingResult } from '../../../types/ran
 import Spinner from '../../components/layouts/ui/spinner'
 import { UserRankingList } from '../_components/user-ranking-list'
 import { useSidebarMaxHeight } from '../_hooks/use-sidebar-max-height'
+import { RankingTabs } from '../_components/ranking-tabs'
 
 // サイドバーを固定する位置(lg:top-24)と、画面下端との余白(px)
 const SIDEBAR_STICKY_TOP = 96
@@ -88,6 +89,7 @@ const UserRanking = () => {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-8">
+      <RankingTabs />
       {/* 広い画面ではサイドバーの幅(11rem + gap-12)だけ右にずらし、ランキングの左端にそろえる */}
       <div className="flex flex-col gap-1 border-b border-base-300 pt-6 pb-6 pl-2 lg:pl-56">
         <h1 className="m-0! text-2xl! font-bold! tracking-normal! text-base-content!">
