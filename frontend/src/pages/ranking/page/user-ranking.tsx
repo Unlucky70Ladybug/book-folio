@@ -32,7 +32,7 @@ const scrollToSection = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-const Ranking = () => {
+const UserRanking = () => {
   const { notify } = useNotification()
   const [userRanking, setUserRanking] = useState<UserRankingResult>({
     top_users: [],
@@ -139,4 +139,4 @@ const Ranking = () => {
   )
 }
 
-export default Ranking
+export default UserRanking
