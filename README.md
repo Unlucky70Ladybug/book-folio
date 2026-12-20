@@ -83,6 +83,18 @@ URL：https://bookfolio.jp
 - 他のユーザーをフォロー
 - タイムラインでフォローしているユーザーが読んでいる本を確認
 
+### ★ ランキング
+
+![UserRanking](document/images/feature/user-ranking.gif)
+
+- よく読んでいるユーザーのランキング
+- ジャンル別のユーザーランキング
+
+![BookRanking](document/images/feature/book-ranking.gif)
+
+- よく読まれている本のランキング
+- ジャンル別の本のランキング
+
 ## 技術スタック
 
 | カテゴリー     | 技術スタック |
