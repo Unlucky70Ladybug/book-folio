@@ -10,7 +10,10 @@ class User < ActiveRecord::Base
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :confirmable
+         :recoverable, :rememberable, :validatable, :confirmable,
+         :omniauthable,
+         omniauth_providers: [:google_oauth2]
+
   include DeviseTokenAuth::Concerns::User
 
   # Userモデルにアップローダーをマウント
@@ -61,6 +64,39 @@ class User < ActiveRecord::Base
       user.password_confirmation = password
       user.confirmed_at = Time.current
     end
+  end
+
+  def self.from_omniauth(auth)
+    # Google側でメール認証が済んでいないアカウントは拒否（なりすまし対策）
+    return nil if auth.provider == "google_oauth2" && !auth.info.email_verified
+    # このアプリはemail必須なので、空なら拒否
+    return nil if auth.info.email.blank?
+
+    # (provider, uid) で既存ユーザーを検索
+    user = find_by(provider: auth.provider, uid: auth.uid)
+    return user if user
+
+    # 同じメアドの別ユーザーがいたら拒否（アカウント乗っ取り防止）
+    return nil if User.exists?(email: auth.info.email)
+
+    # 初回ログイン時、ユーザー作成
+    create do |u|
+      u.provider = auth.provider
+      u.uid      = auth.uid
+      u.email    = auth.info.email
+      u.name     = auth.info.name
+      u.avatar_image = auth.info.image
+      u.password = SecureRandom.hex(16)
+    end
+  end
+
+  # OAuthユーザーにはパスワード入力を要求しない
+  def password_required?
+    super && provider.blank?
+  end
+
+  def password_changeable?
+    provider.blank?
   end
 
   private
