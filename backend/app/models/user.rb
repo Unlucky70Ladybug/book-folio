@@ -92,11 +92,11 @@ class User < ActiveRecord::Base
 
   # OAuthユーザーにはパスワード入力を要求しない
   def password_required?
-    super && provider.blank?
+    super && provider == "email"
   end
 
   def password_changeable?
-    provider.blank?
+    provider == "email"
   end
 
   private
