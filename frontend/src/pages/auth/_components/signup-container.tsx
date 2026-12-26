@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import GoogleLogin from './google-login'
 import SignUpForm from './signup-form'
 import { useAuth } from '../../hooks/use-auth'
 
@@ -41,6 +42,8 @@ export default function SignUpContainer() {
   return (
     <div className="mx-auto my-16 max-w-[720px]">
       <h1 className="text-3xl font-bold">新規登録</h1>
+      <GoogleLogin formClassName="mt-8" label="Googleで登録" />
+      <div className="divider my-8">または</div>
       <SignUpForm
         formData={formData}
         onChange={handleChange}

@@ -12,11 +12,11 @@ type Props = {
 export const AuthContext = createContext<{
   isLogin: boolean | null
   currentUser: User | null
-  updateAuthStatus: () => Promise<void>
+  updateAuthStatus: () => Promise<User | null>
 }>({
   isLogin: false,
   currentUser: null,
-  updateAuthStatus: async () => {},
+  updateAuthStatus: async () => null,
 })
 
 export const AuthProvider = ({ children }: Props) => {
@@ -24,9 +24,10 @@ export const AuthProvider = ({ children }: Props) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null)
 
   const updateAuthStatus = useCallback(async () => {
-    const user = await authService.fetchCurrentUser()
+    const user: User | null = (await authService.fetchCurrentUser()) ?? null
     setIsLogin(!!user)
     setCurrentUser(user)
+    return user
   }, [])
 
   useEffect(() => {
