@@ -319,5 +319,5 @@ Devise.setup do |config|
                   ENV["GOOGLE_CLIENT_SECRET"],
                   scope: "email,profile",
                   prompt: "select_account",
-                  callback_url: ENV["GOOGLE_OAUTH_CALLBACK_URL"] 
+                  callback_url: ENV["GOOGLE_OAUTH_CALLBACK_URL"]
 end
