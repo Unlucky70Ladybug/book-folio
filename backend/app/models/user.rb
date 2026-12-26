@@ -80,14 +80,20 @@ class User < ActiveRecord::Base
     return nil if User.exists?(email: auth.info.email)
 
     # 初回ログイン時、ユーザー作成
-    create do |u|
-      u.provider = auth.provider
-      u.uid      = auth.uid
-      u.email    = auth.info.email
-      u.name     = auth.info.name
-      u.avatar_image = auth.info.image
-      u.password = SecureRandom.hex(16)
-    end
+    attributes = {
+      provider: auth.provider,
+      uid: auth.uid,
+      email: auth.info.email,
+      name: auth.info.name,
+      password: SecureRandom.hex(16)
+    }
+
+    # Googleの画像はURLで渡されるため、remote_〜_urlでダウンロードして保存する
+    user = new(attributes.merge(remote_avatar_image_url: auth.info.image))
+    # 画像が原因で登録できない場合は、画像なしで登録する
+    user = new(attributes) if user.invalid? && user.errors.include?(:avatar_image)
+    user.save
+    user
   end
 
   # OAuthユーザーにはパスワード入力を要求しない
