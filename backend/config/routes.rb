@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   # ログイン機能のルーティング
   mount_devise_token_auth_for "User", at: "auth", controllers: {
-    omniauth_callbacks: 'api/v1/auth/omniauth_callbacks',
+    omniauth_callbacks: 'auth/omniauth_callbacks',
     registrations: "auth/registrations",
     confirmations: "auth/confirmations"
   }
