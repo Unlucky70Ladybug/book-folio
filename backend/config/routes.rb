@@ -1,15 +1,17 @@
 Rails.application.routes.draw do
-  # ログイン機能のルーティング
-  mount_devise_token_auth_for "User", at: "auth", controllers: {
-    registrations: "auth/registrations",
-    confirmations: "auth/confirmations"
-  }
   # ログインユーザー取得のルーティング
   namespace :auth do
     resources :sessions, only: %i[index]
     # ゲストユーザーのログイン
     post "guest_sign_in", to: "guests#guest_sign_in"
   end
+
+  # ログイン機能のルーティング
+  mount_devise_token_auth_for "User", at: "auth", controllers: {
+    omniauth_callbacks: "auth/omniauth_callbacks",
+    registrations: "auth/registrations",
+    confirmations: "auth/confirmations"
+  }
 
   namespace :api do
     namespace :v1 do

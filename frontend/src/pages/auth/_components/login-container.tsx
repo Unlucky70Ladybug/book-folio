@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/use-auth'
+import GoogleLogin from './google-login'
 import LoginForm from './login-form'
 
 export default function LoginContainer() {
@@ -32,6 +33,8 @@ export default function LoginContainer() {
   return (
     <div className="mx-auto my-16 max-w-[720px]">
       <h1 className="text-3xl font-bold">ログイン</h1>
+      <GoogleLogin formClassName="mt-8" />
+      <div className="divider my-8">または</div>
       <LoginForm formData={formData} onChange={handleChange} onSubmit={handleSubmit} />
       <div className="mt-4 flex gap-4">
         <Link to="/" className="btn btn-neutral">
