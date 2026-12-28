@@ -81,4 +81,7 @@ Rails.application.configure do
 
   # 　メール送信設定（letter_opener_webでブラウザ確認）
   config.action_mailer.delivery_method = :letter_opener_web
+
+  # リダイレクトを発生させたコードの場所をログに出す（8.1 で追加）
+  config.action_dispatch.verbose_redirect_logs = true
 end

@@ -39,3 +39,6 @@ plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+# 1台構成で Solid Queue を Puma の中で動かす（環境変数で ON にしたときだけ）
+plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
