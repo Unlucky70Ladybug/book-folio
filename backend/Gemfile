@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.0.5", ">= 8.0.5.1"
+gem "rails", "~> 8.1.4"
 # json 3.x はquirks_mode未対応でRails 8.0.5.1のJSONパース処理と非互換のため2系に固定
 gem "json", "~> 2.9"
 # Use postgresql as the database for Active Record
